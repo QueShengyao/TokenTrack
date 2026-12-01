@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>TokenTrack · 全球 LLM Token 消耗追踪</title>
+  <meta name="description" content="每小时更新的全球 LLM Token 消耗量统计（基于 OpenRouter 公开数据）">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>全球 LLM Token 消耗追踪</h1>
+      <p class="subtitle">每小时采集 · 按天汇总 · 一年周趋势</p>
+    </div>
+    <p class="meta" id="meta">加载中…</p>
+  </header>
+
+  <main>
+    <section class="kpis" aria-label="关键指标">
+      <article class="kpi">
+        <h2>过去 24 小时 Token</h2>
+        <p class="value" id="kpi-total">—</p>
+        <p class="delta" id="kpi-total-delta"></p>
+      </article>
+      <article class="kpi">
+        <h2>过去 24 小时请求数</h2>
+        <p class="value" id="kpi-requests">—</p>
+        <p class="delta" id="kpi-requests-sub"></p>
+      </article>
+      <article class="kpi">
+        <h2>输入 / 输出 Token</h2>
+        <p class="value" id="kpi-io">—</p>
+        <p class="delta" id="kpi-io-sub"></p>
+      </article>
+      <article class="kpi">
+        <h2>活跃模型</h2>
+        <p class="value" id="kpi-models">—</p>
+        <p class="delta" id="kpi-models-sub"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>滚动 24 小时 Token 消耗（每小时一个点）</h2>
+          <p class="hint">每个点 = 截至该小时的过去 24 小时总量。断点表示该小时未采集到数据。</p>
+        </div>
+        <div class="seg" role="group" aria-label="小时图视图">
+          <button type="button" data-chart="hourly" data-mode="total" aria-pressed="true">总量</button>
+          <button type="button" data-chart="hourly" data-mode="models" aria-pressed="false">按模型</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-hourly" role="img" aria-label="滚动 24 小时 Token 消耗折线图"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>每日 Token 消耗（UTC 自然日）</h2>
+          <p class="hint">历史日级数据来自 OpenRouter 官方 Data API（<code>rankings-daily</code>，2025-01-01 起）；浅色柱为当天最新滚动 24 小时快照（尚未结束）。</p>
+        </div>
+        <div class="seg" role="group" aria-label="日图视图">
+          <button type="button" data-chart="daily" data-mode="total" aria-pressed="true">总量</button>
+          <button type="button" data-chart="daily" data-mode="providers" aria-pressed="false">按厂商</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-daily" role="img" aria-label="每日 Token 消耗图"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>每周 Token 消耗（近一年）</h2>
+          <p class="hint">来自 OpenRouter 自身的周汇总；最后一周尚未结束。</p>
+        </div>
+        <div class="seg" role="group" aria-label="周图视图">
+          <button type="button" data-chart="weekly" data-mode="openclosed" aria-pressed="true">开源 / 闭源</button>
+          <button type="button" data-chart="weekly" data-mode="models" aria-pressed="false">按模型</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-weekly" role="img" aria-label="每周 Token 消耗堆叠柱状图"></div>
+    </section>
+
+    <section class="card">
+      <div tabindex="0" role="region" aria-labelledby="models-caption" class="table-wrapper">
+        <table id="models-table">
+          <caption id="models-caption">过去 24 小时模型排行</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">模型</th>
+              <th scope="col" class="num">Token</th>
+              <th scope="col" class="num">占比</th>
+              <th scope="col" class="num">输入</th>
+              <th scope="col" class="num">输出</th>
+              <th scope="col" class="num">请求数</th>
+              <th scope="col" class="num">较 24h 前</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>
+      数据来源：<a href="https://openrouter.ai/rankings" rel="noopener">OpenRouter Rankings &amp; Data API</a>（CC BY 4.0）。
+      OpenRouter 只是全球 LLM 流量的一部分（不含 OpenAI / Anthropic / Google 等的直连 API 与 ChatGPT 等产品流量），
+      这里作为全球趋势的<strong>代理指标</strong>，而非全球绝对总量。
+    </p>
+  </footer>
+</body>
+</html>
